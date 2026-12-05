@@ -1,0 +1,28 @@
+:root {
+  --text: #0a0a0a;
+  --muted: #717182;
+  --border: rgba(0, 0, 0, 0.1);
+  --surface: #ffffff;
+  --column-bg: #f3f4f6;
+  --primary: #0369a1;
+  --danger: #d4183d;
+  --radius: 10px;
+
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--surface);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
