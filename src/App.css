@@ -172,6 +172,22 @@
   cursor: grabbing;
 }
 
+/* Drag and drop */
+.card-placeholder {
+  opacity: 0.35;
+}
+
+.card-overlay {
+  cursor: grabbing;
+  border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 3px 0 0 var(--accent), 0 12px 24px rgba(0, 0, 0, 0.18);
+  transform: rotate(2deg);
+}
+
+.column-body {
+  min-height: 48px; /* keeps a drop area when the column is empty during a drag */
+}
+
 .card-backlog {
   --accent: #64748b;
 }
