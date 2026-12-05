@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../authContext'
 import { friendlyError } from '../toastContext'
+import { usePageTitle } from '../usePageTitle'
 import logo from '../assets/icons/logo-lg.svg'
 
 type Mode = 'signin' | 'signup'
@@ -17,6 +18,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<Mode>(() =>
     new URLSearchParams(location.search).get('mode') === 'signup' ? 'signup' : 'signin',
   )
+  usePageTitle(mode === 'signin' ? 'Sign in' : 'Create account')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
