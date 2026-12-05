@@ -6,6 +6,7 @@ import Board from '../components/Board'
 import ShareModal from '../components/ShareModal'
 import { COLUMNS } from '../types'
 import { friendlyError, useToast } from '../toastContext'
+import { usePageTitle } from '../usePageTitle'
 
 interface BoardInfo {
   id: string
@@ -21,6 +22,7 @@ export default function BoardPage() {
   const [board, setBoard] = useState<BoardInfo | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading')
   const [sharing, setSharing] = useState(false)
+  usePageTitle(board?.name ?? (status === 'missing' ? 'Board not found' : null))
 
   useEffect(() => {
     let cancelled = false

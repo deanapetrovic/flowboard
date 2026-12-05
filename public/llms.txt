@@ -1,0 +1,21 @@
+# FlowBoard
+
+> FlowBoard is a simple web-based Kanban board app for small teams. Each board has four columns (Backlog, In Progress, In Review, Done), and cards move across them as work progresses.
+
+## What it does
+- Boards with four fixed columns: Backlog, In Progress, In Review, Done.
+- Cards have a title (required) and an optional assignee, priority (High, Medium, Low) and due date.
+- Quick-add: type a card title in a column and press Enter.
+- Due dates show as "Today", "Tomorrow" or "Overdue" and are highlighted on the board.
+- Boards are shared by email. The owner invites and removes members; members add, edit, move and delete cards.
+- Changes appear live for everyone viewing a board, without refreshing.
+- Deleted cards can be restored with Undo for a few seconds.
+- Works in the browser on desktop, tablet and phone. On phones, the board shows one column at a time.
+
+## Privacy
+- Boards and cards are visible only to the board's members, enforced by database access rules.
+
+## Links
+- Home: /
+- Sign in or create an account: /login
+- Source code: https://github.com/deanapetrovic/flowboard

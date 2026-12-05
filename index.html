@@ -2,15 +2,295 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowBoard – Simple shared Kanban boards for small teams</title>
+    <meta
+      name="description"
+      content="FlowBoard is a simple Kanban board app for small teams. Plan work in four clear columns, share boards with teammates, set due dates and see every change live, on desktop and phone."
+    />
+    <meta name="theme-color" content="#0369a1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Social previews. og:url and og:image are added once the site has a domain. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FlowBoard" />
+    <meta property="og:title" content="FlowBoard – Simple shared Kanban boards for small teams" />
+    <meta
+      property="og:description"
+      content="Plan work in four clear columns, share boards with teammates, set due dates and see every change live."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="FlowBoard – Simple shared Kanban boards for small teams" />
+    <meta
+      name="twitter:description"
+      content="Plan work in four clear columns, share boards with teammates, set due dates and see every change live."
+    />
+
+    <!-- Signed-in visitors go straight to their boards (no flash: runs before the page paints). -->
+    <script>
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          if (/^sb-.+-auth-token$/.test(localStorage.key(i) || '')) {
+            location.replace('/boards');
+            break;
+          }
+        }
+      } catch (e) {}
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "FlowBoard",
+            "applicationCategory": "BusinessApplication",
+            "applicationSubCategory": "Project management",
+            "operatingSystem": "Web browser (desktop and mobile)",
+            "description": "FlowBoard is a web-based Kanban board app for small teams. Boards have four columns (Backlog, In Progress, In Review, Done), cards with an assignee, priority and optional due date, board sharing by email, and live updates across everyone viewing the board.",
+            "featureList": [
+              "Kanban boards with Backlog, In Progress, In Review and Done columns",
+              "Quick-add cards by typing a title and pressing Enter",
+              "Assign cards to board members",
+              "High, Medium and Low priority",
+              "Optional due dates with overdue and due-soon highlights",
+              "Share boards with teammates by email",
+              "Live updates for everyone viewing a board",
+              "Undo for deleted cards",
+              "Works on phones, tablets and desktops"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is FlowBoard?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "FlowBoard is a simple Kanban board app that runs in the browser. Each board has four columns, Backlog, In Progress, In Review and Done, and you move cards across them as work progresses."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I share a board with my team?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Open the board, click Share and enter a teammate's email. They need a FlowBoard account with that email. Once added, they can see the board and add, edit and move cards. Only the board owner can invite or remove people."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do changes show up for everyone right away?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. When someone adds, edits, moves or deletes a card, everyone else viewing the board sees the change within moments, without refreshing."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does FlowBoard work on a phone?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. On a phone the board shows one column at a time and you swipe between them. You can add cards and move them between columns from the card editor."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Who can see my boards?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Only you and the people you share a board with. Boards and cards are protected by database access rules, so people outside a board cannot read or change it."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do cards need a due date or an assignee?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Only a title is required. Assignee, priority and due date are optional, and overdue or soon-due cards are highlighted on the board."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-    <title>Flowboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/landing.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <nav class="nav wrap" aria-label="Main">
+        <a href="/" class="brand" aria-label="FlowBoard home">
+          <span class="brand-mark"><img src="/src/assets/icons/logo-lg.svg" alt="" width="20" height="20" /></span>
+          <span class="brand-name">FlowBoard</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <div class="nav-cta">
+          <a href="/login" class="link">Sign in</a>
+          <a href="/login?mode=signup" class="btn btn-primary">Get started</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero wrap" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Kanban boards for small teams</p>
+          <h1 id="hero-title">See what everyone is working on, at a glance.</h1>
+          <p class="lede">
+            FlowBoard keeps your team's work on one shared board. Four clear columns, cards that take seconds to add,
+            and changes that show up for everyone the moment they happen.
+          </p>
+          <div class="hero-actions">
+            <a href="/login?mode=signup" class="btn btn-primary btn-lg">Create your first board</a>
+            <a href="/login" class="btn btn-ghost btn-lg">Sign in</a>
+          </div>
+          <p class="fine">Works in any browser, on desktop and phone.</p>
+        </div>
+
+        <figure class="preview" aria-label="Example FlowBoard board">
+          <div class="preview-bar">
+            <span class="preview-crumb">Boards /</span>
+            <span class="preview-title">Website relaunch</span>
+            <span class="preview-share">Share</span>
+          </div>
+          <div class="preview-board">
+            <div class="pcol">
+              <p class="pcol-head">Backlog <span>2</span></p>
+              <div class="pcard s-backlog"><p>Write pricing page copy</p><span class="pb pb-low">Low</span><span class="pd">Due Dec 20</span></div>
+              <div class="pcard s-backlog"><p>Collect customer quotes</p><span class="pb pb-med">Medium</span></div>
+            </div>
+            <div class="pcol">
+              <p class="pcol-head">In Progress <span>2</span></p>
+              <div class="pcard s-progress"><p>Design new homepage</p><span class="pb pb-high">High</span><span class="pd pd-soon">Due Today</span></div>
+              <div class="pcard s-progress"><p>Set up analytics</p><span class="pb pb-med">Medium</span><span class="pa">ana</span></div>
+            </div>
+            <div class="pcol">
+              <p class="pcol-head">In Review <span>1</span></p>
+              <div class="pcard s-review"><p>Fix mobile menu</p><span class="pb pb-high">High</span><span class="pd pd-late">Overdue · Dec 3</span></div>
+            </div>
+            <div class="pcol">
+              <p class="pcol-head">Done <span>1</span></p>
+              <div class="pcard s-done"><p>Pick a launch date</p><span class="pb pb-med">Medium</span></div>
+            </div>
+          </div>
+          <figcaption class="sr-only">A board with four columns: Backlog, In Progress, In Review and Done, each holding task cards with priorities and due dates.</figcaption>
+        </figure>
+      </section>
+
+      <section id="features" class="features" aria-labelledby="features-title">
+        <div class="wrap">
+          <h2 id="features-title">Everything a small team needs. Nothing it doesn't.</h2>
+          <ul class="feature-grid">
+            <li>
+              <h3>Four columns that match how work moves</h3>
+              <p>Backlog, In Progress, In Review and Done. Drag a card to the next column, or change it from the card on a phone.</p>
+            </li>
+            <li>
+              <h3>Add a card in two seconds</h3>
+              <p>Type a title and press Enter. Assignee, priority and due date are there when you need them, never required.</p>
+            </li>
+            <li>
+              <h3>Share a board by email</h3>
+              <p>Invite teammates to a board. They can add and move cards; only you can invite, remove people or delete the board.</p>
+            </li>
+            <li>
+              <h3>Live for everyone</h3>
+              <p>When someone moves a card, everyone on the board sees it within moments. No refreshing, no "did you see my update?".</p>
+            </li>
+            <li>
+              <h3>Deadlines you can't miss</h3>
+              <p>Cards show "Due Today", "Tomorrow" or "Overdue" in color, so the urgent work stands out on a busy board.</p>
+            </li>
+            <li>
+              <h3>Mistakes are undoable</h3>
+              <p>Deleted a card by accident? Click Undo. Unsaved edits aren't lost if you click outside a card by mistake.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="how" class="how wrap" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li>
+            <h3>Create a board</h3>
+            <p>Sign up with your email and name your first board, like "Website relaunch" or "Q1 planning".</p>
+          </li>
+          <li>
+            <h3>Add the work</h3>
+            <p>Drop cards into Backlog. Give the important ones a priority, an owner and a due date.</p>
+          </li>
+          <li>
+            <h3>Invite your team</h3>
+            <p>Click Share and add teammates by email. Everyone works on the same board, in real time.</p>
+          </li>
+          <li>
+            <h3>Move cards to Done</h3>
+            <p>As work progresses, cards move right. The board always shows where everything stands.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="faq" class="faq" aria-labelledby="faq-title">
+        <div class="wrap wrap-narrow">
+          <h2 id="faq-title">Frequently asked questions</h2>
+          <details>
+            <summary><h3>What is FlowBoard?</h3></summary>
+            <p>FlowBoard is a simple Kanban board app that runs in the browser. Each board has four columns, Backlog, In Progress, In Review and Done, and you move cards across them as work progresses.</p>
+          </details>
+          <details>
+            <summary><h3>How do I share a board with my team?</h3></summary>
+            <p>Open the board, click Share and enter a teammate's email. They need a FlowBoard account with that email. Once added, they can see the board and add, edit and move cards. Only the board owner can invite or remove people.</p>
+          </details>
+          <details>
+            <summary><h3>Do changes show up for everyone right away?</h3></summary>
+            <p>Yes. When someone adds, edits, moves or deletes a card, everyone else viewing the board sees the change within moments, without refreshing.</p>
+          </details>
+          <details>
+            <summary><h3>Does FlowBoard work on a phone?</h3></summary>
+            <p>Yes. On a phone the board shows one column at a time and you swipe between them. You can add cards and move them between columns from the card editor.</p>
+          </details>
+          <details>
+            <summary><h3>Who can see my boards?</h3></summary>
+            <p>Only you and the people you share a board with. Boards and cards are protected by database access rules, so people outside a board cannot read or change it.</p>
+          </details>
+          <details>
+            <summary><h3>Do cards need a due date or an assignee?</h3></summary>
+            <p>No. Only a title is required. Assignee, priority and due date are optional, and overdue or soon-due cards are highlighted on the board.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="cta wrap" aria-labelledby="cta-title">
+        <h2 id="cta-title">Get your team on one board today.</h2>
+        <p>It takes less than a minute to create a board and add your first cards.</p>
+        <a href="/login?mode=signup" class="btn btn-primary btn-lg">Create your first board</a>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p>© 2026 FlowBoard</p>
+        <ul>
+          <li><a href="/login">Sign in</a></li>
+          <li><a href="https://github.com/deanapetrovic/flowboard">Source on GitHub</a></li>
+        </ul>
+      </div>
+    </footer>
   </body>
 </html>

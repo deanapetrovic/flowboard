@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase'
 import { useAuth } from '../authContext'
 import type { Board } from '../types'
+import { usePageTitle } from '../usePageTitle'
 import CreateBoardModal from '../components/CreateBoardModal'
 import plusWhite from '../assets/icons/plus-white.svg'
 
@@ -21,6 +22,7 @@ const formatDate = (iso: string) =>
 export default function BoardsPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  usePageTitle('My Boards')
   const [boards, setBoards] = useState<Board[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../authContext'
 import { friendlyError, useToast } from '../toastContext'
+import { usePageTitle } from '../usePageTitle'
 import logo from '../assets/icons/logo-lg.svg'
 
 /** Landing page for the password reset email. Supabase signs the user in from the link, then they pick a new password. */
@@ -10,6 +11,7 @@ export default function ResetPasswordPage() {
   const { session, loading, updatePassword } = useAuth()
   const navigate = useNavigate()
   const toast = useToast()
+  usePageTitle('Reset password')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
