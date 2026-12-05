@@ -1,16 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  closestCorners,
-  DndContext,
-  DragOverlay,
-  KeyboardSensor,
-  MouseSensor,
-  TouchSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
+import { closestCorners, DndContext, DragOverlay } from '@dnd-kit/core'
 import type { DragEndEvent, DragOverEvent, DragStartEvent } from '@dnd-kit/core'
-import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import type { Card, CardInput, ColumnId } from '../types'
 import { COLUMNS } from '../types'
 import { useCards } from '../useCards'
@@ -19,32 +9,13 @@ import { friendlyError, useToast } from '../toastContext'
 import Column from './Column'
 import CardModal from './CardModal'
 import { CardView } from './Card'
+import { dropResult, laneOf, lanesFrom, moveAcross, positionBetween } from '../ordering'
+import type { Lanes } from '../ordering'
+import { useBoardSensors } from '../useBoardSensors'
 
 type ModalState = { mode: 'edit'; card: Card } | null
 
-/** Card ids per column, in display order. */
-type Lanes = Record<ColumnId, string[]>
-
 const UNDO_WINDOW_MS = 6000
-
-const isColumn = (id: string): id is ColumnId => COLUMNS.some((c) => c.id === id)
-
-const lanesFrom = (cards: Card[]): Lanes => {
-  const lanes = Object.fromEntries(COLUMNS.map((c) => [c.id, [] as string[]])) as Lanes
-  for (const c of [...cards].sort((a, b) => a.position - b.position)) lanes[c.column].push(c.id)
-  return lanes
-}
-
-const laneOf = (id: string, lanes: Lanes): ColumnId | null =>
-  isColumn(id) ? id : (COLUMNS.find((c) => lanes[c.id].includes(id))?.id ?? null)
-
-/** A sort key that lands between two neighbours (either may be missing). */
-const positionBetween = (before?: number, after?: number) => {
-  if (before != null && after != null) return (before + after) / 2
-  if (before != null) return before + 1
-  if (after != null) return after - 1
-  return Date.now() / 1000
-}
 
 export default function Board({ boardId }: { boardId: string }) {
   const { cards, loading, error, addCard, updateCard, moveCard, deleteCard } = useCards(boardId)
@@ -56,17 +27,7 @@ export default function Board({ boardId }: { boardId: string }) {
   const [dragLanes, setDragLanes] = useState<Lanes | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
 
-  // Mouse: drag after moving 6px (a plain click still opens the card).
-  // Touch: press and hold briefly, so swiping still scrolls the board.
-  // Keyboard: Space to pick up, arrows to move, Space to drop, Escape to cancel.
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] },
-    }),
-  )
+  const sensors = useBoardSensors()
 
   // Cards waiting for their undo window to pass before they are really deleted.
   const [pendingDeletes, setPendingDeletes] = useState<Set<string>>(new Set())
@@ -152,16 +113,7 @@ export default function Board({ boardId }: { boardId: string }) {
     if (!over) return
     const a = String(active.id)
     const o = String(over.id)
-    setDragLanes((prev) => {
-      if (!prev) return prev
-      const from = laneOf(a, prev)
-      const to = laneOf(o, prev)
-      if (!from || !to || from === to) return prev
-      const target = prev[to].filter((id) => id !== a)
-      const at = isColumn(o) ? target.length : target.indexOf(o)
-      target.splice(at < 0 ? target.length : at, 0, a)
-      return { ...prev, [from]: prev[from].filter((id) => id !== a), [to]: target }
-    })
+    setDragLanes((prev) => (prev ? moveAcross(prev, a, o) : prev))
   }
 
   const handleDragEnd = ({ active, over }: DragEndEvent) => {
@@ -170,22 +122,8 @@ export default function Board({ boardId }: { boardId: string }) {
     setDragLanes(null)
     if (!over || !working) return
 
-    const a = String(active.id)
-    const o = String(over.id)
-    const card = byId.get(a)
-    const lane = laneOf(a, working)
-    if (!card || !lane) return
-
-    let ids = working[lane]
-    if (!isColumn(o) && ids.includes(o)) ids = arrayMove(ids, ids.indexOf(a), ids.indexOf(o))
-    const index = ids.indexOf(a)
-
-    // Dropped where it started: nothing to save.
-    if (lane === card.column && lanesFrom(visible)[lane].indexOf(a) === index) return
-
-    const before = byId.get(ids[index - 1])?.position
-    const after = byId.get(ids[index + 1])?.position
-    void moveCard(a, lane, positionBetween(before, after))
+    const result = dropResult(visible, working, String(active.id), String(over.id))
+    if (result) void moveCard(String(active.id), result.column, result.position)
   }
 
   const handleDragCancel = () => {

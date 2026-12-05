@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { resolve } from 'node:path'
 import type { Connect, Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -97,6 +98,12 @@ const spaFallback = (): Plugin => ({
 
 export default defineConfig({
   plugins: [react(), seoFiles(), spaFallback()],
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    restoreMocks: true,
+  },
   build: {
     // Libraries go in their own files: they change rarely, so browsers keep them cached
     // across app updates and download them in parallel with the app code.
