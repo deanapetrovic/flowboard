@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm test && npm run build",
+  "outputDirectory": "dist",
   "cleanUrls": false,
-  "rewrites": [{ "source": "/((?!assets/|favicon\\.svg$|.*\\.[a-z0-9]+$).+)", "destination": "/app.html" }]
+  "rewrites": [
+    {
+      "source": "/((?!assets/|favicon\\.svg$|.*\\.[a-z0-9]+$).+)",
+      "destination": "/app.html"
+    }
+  ]
 }
