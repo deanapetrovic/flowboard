@@ -189,6 +189,8 @@
 }
 
 .card-title {
+  margin: 0;
+  font-weight: 400;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.1504px;
@@ -270,7 +272,7 @@
   justify-content: space-between;
 }
 
-.modal-header h3 {
+.modal-header h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 500;
@@ -545,6 +547,9 @@
 }
 
 .boards-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
@@ -568,6 +573,7 @@
 }
 
 .board-card-name {
+  margin: 0;
   font-size: 18px;
   font-weight: 500;
   line-height: 27px;
@@ -700,7 +706,7 @@
   width: min(448px, 92vw);
 }
 
-.modal h3 {
+.modal h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 500;

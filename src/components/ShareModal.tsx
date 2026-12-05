@@ -60,7 +60,7 @@ export default function ShareModal({ boardId, isOwner, currentUserId, onClose, o
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
       >
         <div className="modal-header">
-          <h3>Share board</h3>
+          <h2>Share board</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
             <img src={closeA} alt="" />
             <img src={closeB} alt="" />

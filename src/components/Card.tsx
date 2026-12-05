@@ -34,7 +34,7 @@ export default function Card({ card, onEdit, onDragStart, onDragEnd }: Props) {
       }}
       onDragEnd={onDragEnd}
     >
-      <div className="card-title">{card.title}</div>
+      <h3 className="card-title">{card.title}</h3>
       <div className="card-meta">
         <span className={`badge badge-${card.priority.toLowerCase()}`}>{card.priority}</span>
         {card.assignee && <span title={card.assignee}>{displayName(card.assignee)}</span>}

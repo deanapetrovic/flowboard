@@ -56,7 +56,7 @@ export default function BoardsPage() {
   }
 
   return (
-    <div className="boards-page">
+    <main className="boards-page">
       <div className="boards-inner">
         <div className="boards-header">
           <h1>My Boards</h1>
@@ -77,21 +77,23 @@ export default function BoardsPage() {
         ) : boards.length === 0 ? (
           <p className="empty-note">You don’t have any boards yet. Create one to get started.</p>
         ) : (
-          <div className="boards-grid">
+          <ul className="boards-grid">
             {boards.map((b) => (
-              <Link key={b.id} to={`/boards/${b.id}`} className="board-card">
-                <span className="board-card-name">{b.name}</span>
-                <span className="board-card-meta">
-                  {formatDate(b.createdAt)}
-                  {b.ownerId !== user?.id && ' · Shared with you'}
-                </span>
-              </Link>
+              <li key={b.id}>
+                <Link to={`/boards/${b.id}`} className="board-card">
+                  <h2 className="board-card-name">{b.name}</h2>
+                  <span className="board-card-meta">
+                    {formatDate(b.createdAt)}
+                    {b.ownerId !== user?.id && ' · Shared with you'}
+                  </span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
 
       {creating && <CreateBoardModal onCreate={createBoard} onClose={() => setCreating(false)} />}
-    </div>
+    </main>
   )
 }

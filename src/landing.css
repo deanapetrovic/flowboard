@@ -1,3 +1,5 @@
+@import '@fontsource-variable/inter/index.css';
+
 /* Landing page — static, no React. Shares the app's brand: Inter, #0369a1, 10px radius. */
 :root {
   --ink: #0a0a0a;
@@ -12,7 +14,7 @@
   --s-progress: #2563eb;
   --s-review: #d97706;
   --s-done: #16a34a;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--ink);
   background: var(--bg);
 }

@@ -30,7 +30,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <div className="auth-brand">
         <span className="auth-logo">
           <img src={logo} alt="" width={24} height={24} />
@@ -82,6 +82,6 @@ export default function ResetPasswordPage() {
           </form>
         )}
       </div>
-    </div>
+    </main>
   )
 }

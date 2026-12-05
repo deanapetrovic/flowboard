@@ -48,7 +48,7 @@ export default function CardModal({ initial, members, onSave, onDelete, onClose 
         }}
       >
         <div className="modal-header">
-          <h3>{initial ? 'Edit card' : 'New card'}</h3>
+          <h2>{initial ? 'Edit card' : 'New card'}</h2>
           <button type="button" className="icon-button" onClick={onClose} aria-label="Close">
             <img src={closeA} alt="" />
             <img src={closeB} alt="" />

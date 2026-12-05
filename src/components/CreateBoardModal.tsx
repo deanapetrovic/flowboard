@@ -27,7 +27,7 @@ export default function CreateBoardModal({ onCreate, onClose }: Props) {
           void onCreate(name.trim()).finally(() => setBusy(false))
         }}
       >
-        <h3>Create board</h3>
+        <h2>Create board</h2>
         <label className="field">
           <span>Board name</span>
           <input

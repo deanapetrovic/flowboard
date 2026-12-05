@@ -98,10 +98,20 @@ const spaFallback = (): Plugin => ({
 export default defineConfig({
   plugins: [react(), seoFiles(), spaFallback()],
   build: {
-    rollupOptions: {
+    // Libraries go in their own files: they change rarely, so browsers keep them cached
+    // across app updates and download them in parallel with the app code.
+    rolldownOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        app: resolve(__dirname, 'app.html'),
+        main: resolve(import.meta.dirname, 'index.html'),
+        app: resolve(import.meta.dirname, 'app.html'),
+      },
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
+            { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
+          ],
+        },
       },
     },
   },
