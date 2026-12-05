@@ -8,7 +8,7 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      <div className="nav-left">
+      <nav className="nav-left" aria-label="Main">
         <Link to="/boards" className="brand">
           <span className="logo">
             <img src={logo} alt="" width={20} height={20} />
@@ -18,7 +18,7 @@ export default function Navbar() {
         <Link to="/boards" className="nav-link">
           Boards
         </Link>
-      </div>
+      </nav>
       <div className="nav-right">
         <span className="avatar" title={user?.email ?? ''}>
           {initial}

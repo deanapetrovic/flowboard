@@ -172,6 +172,22 @@
   cursor: grabbing;
 }
 
+/* Drag and drop */
+.card-placeholder {
+  opacity: 0.35;
+}
+
+.card-overlay {
+  cursor: grabbing;
+  border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 3px 0 0 var(--accent), 0 12px 24px rgba(0, 0, 0, 0.18);
+  transform: rotate(2deg);
+}
+
+.column-body {
+  min-height: 48px; /* keeps a drop area when the column is empty during a drag */
+}
+
 .card-backlog {
   --accent: #64748b;
 }
@@ -189,6 +205,8 @@
 }
 
 .card-title {
+  margin: 0;
+  font-weight: 400;
   font-size: 14px;
   line-height: 20px;
   letter-spacing: -0.1504px;
@@ -270,7 +288,7 @@
   justify-content: space-between;
 }
 
-.modal-header h3 {
+.modal-header h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 500;
@@ -545,6 +563,9 @@
 }
 
 .boards-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
@@ -568,6 +589,7 @@
 }
 
 .board-card-name {
+  margin: 0;
   font-size: 18px;
   font-weight: 500;
   line-height: 27px;
@@ -700,7 +722,7 @@
   width: min(448px, 92vw);
 }
 
-.modal h3 {
+.modal h2 {
   margin: 0;
   font-size: 18px;
   font-weight: 500;

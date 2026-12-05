@@ -48,14 +48,14 @@ export default function BoardPage() {
   if (status === 'loading') return <p className="loading page-loading">Loading board…</p>
   if (status === 'missing' || !board) {
     return (
-      <div className="boards-page">
+      <main className="boards-page">
         <div className="boards-inner">
           <h1>Board not found</h1>
           <p className="empty-note">
             It may have been deleted, or you don’t have access. <Link to="/boards">Back to boards</Link>
           </p>
         </div>
-      </div>
+      </main>
     )
   }
 

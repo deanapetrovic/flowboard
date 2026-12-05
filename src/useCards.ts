@@ -10,6 +10,7 @@ interface CardRow {
   due_date: string | null
   column_id: ColumnId
   board_id: string
+  position: number
 }
 
 const fromRow = (r: CardRow): Card => ({
@@ -19,6 +20,7 @@ const fromRow = (r: CardRow): Card => ({
   priority: r.priority,
   dueDate: r.due_date ?? '',
   column: r.column_id,
+  position: r.position,
 })
 
 const upsertLocal = (list: Card[], card: Card) =>
@@ -34,7 +36,7 @@ export function useCards(boardId: string) {
       .from('cards')
       .select('*')
       .eq('board_id', boardId)
-      .order('created_at', { ascending: true })
+      .order('position', { ascending: true })
     if (error) setError(error.message)
     else {
       setError(null)
@@ -101,9 +103,13 @@ export function useCards(boardId: string) {
     if (error) fail(error.message)
   }
 
-  const moveCard = async (id: string, column: ColumnId) => {
-    setCards((prev) => prev.map((c) => (c.id === id ? { ...c, column } : c)))
-    const { error } = await supabase.from('cards').update({ column_id: column }).eq('id', id)
+  /** Moves a card to a column and, when given, to a spot in it (see positionBetween). */
+  const moveCard = async (id: string, column: ColumnId, position?: number) => {
+    setCards((prev) => prev.map((c) => (c.id === id ? { ...c, column, ...(position != null ? { position } : {}) } : c)))
+    const { error } = await supabase
+      .from('cards')
+      .update(position != null ? { column_id: column, position } : { column_id: column })
+      .eq('id', id)
     if (error) fail(error.message)
   }
 
