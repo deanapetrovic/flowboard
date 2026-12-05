@@ -38,6 +38,10 @@
 }
 
 .subbar h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin: 0;
   font-size: 24px;
   font-weight: 500;
@@ -252,6 +256,8 @@
   flex-direction: column;
   gap: 24px;
   width: min(512px, 92vw);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   padding: 24px;
   border-radius: 16px;
   background: var(--surface);
@@ -540,7 +546,7 @@
 
 .boards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 308px);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 16px;
 }
 
@@ -891,5 +897,185 @@
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+/* Touch screens: bigger tap targets for small text buttons. */
+@media (pointer: coarse) {
+  .add-card {
+    height: 44px;
+  }
+
+  .icon-button {
+    width: 44px;
+    height: 44px;
+    margin: -12px;
+  }
+
+  .card {
+    cursor: pointer;
+  }
+}
+
+/* Tablets and small laptops: columns keep a readable width and scroll sideways. */
+@media (max-width: 1100px) {
+  .board {
+    grid-template-columns: repeat(4, minmax(260px, 300px));
+    padding-bottom: 8px;
+    scroll-snap-type: x proximity;
+  }
+
+  .column {
+    scroll-snap-align: start;
+  }
+}
+
+/* Phones */
+@media (max-width: 640px) {
+  /* Navbar: the logo already links to Boards, so drop the duplicate link. */
+  .navbar {
+    height: 56px;
+    padding: 0 16px;
+  }
+
+  .nav-link {
+    display: none;
+  }
+
+  .link-button {
+    font-size: 14px;
+  }
+
+  /* Board header wraps instead of overflowing; title truncates. */
+  .subbar {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 12px 16px;
+  }
+
+  .subbar h1 {
+    flex: 1;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .crumb {
+    font-size: 14px;
+  }
+
+  .subbar-meta {
+    display: none;
+  }
+
+  .main {
+    padding: 16px 0;
+  }
+
+  /* Board: one column per screen, swipe sideways; the next column peeks in. */
+  .board {
+    display: flex;
+    grid-template-columns: none;
+    gap: 12px;
+    padding: 0 16px 8px;
+    scroll-padding: 0 16px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .column {
+    flex: 0 0 calc(100vw - 56px);
+    scroll-snap-align: start;
+  }
+
+  .main > .loading,
+  .main > .error-banner {
+    margin: 0 16px;
+  }
+
+  .quick-add-input {
+    font-size: 16px; /* below 16px iOS zooms in on focus */
+  }
+
+  /* Boards list */
+  .boards-page {
+    min-height: calc(100vh - 56px);
+    padding: 20px 16px;
+  }
+
+  .boards-header {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .boards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .board-card {
+    min-height: 0;
+    padding: 18px;
+  }
+
+  .btn-new {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+
+  /* Dialogs become bottom sheets. */
+  .overlay {
+    place-items: end stretch;
+  }
+
+  .modal,
+  .modal-sm {
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    gap: 20px;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+  }
+
+  .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .modal-actions-right {
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .invite-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Login */
+  .auth-page {
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 48px 16px 24px;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+  }
+
+  .tab {
+    padding: 8px 12px;
+  }
+
+  .toast-stack {
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
