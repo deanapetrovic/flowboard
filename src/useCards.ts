@@ -5,9 +5,9 @@ import type { Card, CardInput, ColumnId, Priority } from './types'
 interface CardRow {
   id: string
   title: string
-  assignee: string
+  assignee: string | null
   priority: Priority
-  due_date: string
+  due_date: string | null
   column_id: ColumnId
   board_id: string
 }
@@ -15,9 +15,9 @@ interface CardRow {
 const fromRow = (r: CardRow): Card => ({
   id: r.id,
   title: r.title,
-  assignee: r.assignee,
+  assignee: r.assignee ?? '',
   priority: r.priority,
-  dueDate: r.due_date,
+  dueDate: r.due_date ?? '',
   column: r.column_id,
 })
 
@@ -82,7 +82,7 @@ export function useCards(boardId: string) {
         title: input.title,
         assignee: input.assignee,
         priority: input.priority,
-        due_date: input.dueDate,
+        due_date: input.dueDate || null,
         column_id: column,
         board_id: boardId,
       })
@@ -96,7 +96,7 @@ export function useCards(boardId: string) {
     setCards((prev) => prev.map((c) => (c.id === id ? { ...c, ...input } : c)))
     const { error } = await supabase
       .from('cards')
-      .update({ title: input.title, assignee: input.assignee, priority: input.priority, due_date: input.dueDate })
+      .update({ title: input.title, assignee: input.assignee, priority: input.priority, due_date: input.dueDate || null })
       .eq('id', id)
     if (error) fail(error.message)
   }

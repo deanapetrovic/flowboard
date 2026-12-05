@@ -2,12 +2,13 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../authContext'
+import { friendlyError } from '../toastContext'
 import logo from '../assets/icons/logo-lg.svg'
 
 type Mode = 'signin' | 'signup'
 
 export default function LoginPage() {
-  const { session, loading, signIn, signUp } = useAuth()
+  const { session, loading, signIn, signUp, resetPassword } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const from = (location.state as { from?: string } | null)?.from ?? '/boards'
@@ -34,15 +35,31 @@ export default function LoginPage() {
     setNotice(null)
     if (mode === 'signin') {
       const err = await signIn(email.trim(), password)
-      if (err) setError(err)
+      if (err) setError(friendlyError(err))
       else navigate(from, { replace: true })
     } else {
       const { error: err, needsConfirmation } = await signUp(email.trim(), password)
-      if (err) setError(err)
-      else if (needsConfirmation) setNotice('Check your email to confirm your account, then sign in.')
+      if (err) setError(friendlyError(err))
+      else if (needsConfirmation) {
+        // Move to Sign in with the email kept, so they can log in right after confirming.
+        setMode('signin')
+        setPassword('')
+        setNotice(`We sent a confirmation link to ${email.trim()}. Click it, then sign in here.`)
+      }
       else navigate(from, { replace: true })
     }
     setBusy(false)
+  }
+
+  const forgotPassword = async () => {
+    setError(null)
+    setNotice(null)
+    if (!email.trim()) return setError('Enter your email above, then click “Forgot password?” again.')
+    setBusy(true)
+    const err = await resetPassword(email.trim())
+    setBusy(false)
+    if (err) setError(friendlyError(err))
+    else setNotice(`If ${email.trim()} has an account, a reset link is on its way.`)
   }
 
   return (
@@ -52,7 +69,7 @@ export default function LoginPage() {
           <img src={logo} alt="" width={24} height={24} />
         </span>
         <h1>FlowBoard</h1>
-        <p>Sign in to manage your boards</p>
+        <p>{mode === 'signin' ? 'Sign in to manage your boards' : 'Create an account to start organizing your work'}</p>
       </div>
 
       <div className="auth-card">
@@ -64,7 +81,7 @@ export default function LoginPage() {
             className={`tab${mode === 'signin' ? ' tab-active' : ''}`}
             onClick={() => switchMode('signin')}
           >
-            Password
+            Sign in
           </button>
           <button
             type="button"
@@ -101,6 +118,12 @@ export default function LoginPage() {
               required
             />
           </label>
+
+          {mode === 'signin' && (
+            <button type="button" className="link-button forgot-link" onClick={() => void forgotPassword()} disabled={busy}>
+              Forgot password?
+            </button>
+          )}
 
           {error && (
             <p className="form-error" role="alert">

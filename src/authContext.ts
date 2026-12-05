@@ -8,6 +8,10 @@ export interface AuthValue {
   signIn: (email: string, password: string) => Promise<string | null>
   signUp: (email: string, password: string) => Promise<{ error: string | null; needsConfirmation: boolean }>
   signOut: () => Promise<void>
+  /** Emails a password reset link that opens /reset-password. Returns an error message or null. */
+  resetPassword: (email: string) => Promise<string | null>
+  /** Sets a new password for the signed-in (or recovering) user. Returns an error message or null. */
+  updatePassword: (password: string) => Promise<string | null>
 }
 
 export const AuthContext = createContext<AuthValue | null>(null)

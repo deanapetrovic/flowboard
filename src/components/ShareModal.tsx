@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { supabase } from '../supabase'
-import type { Member } from '../types'
+import { useMembers } from '../useMembers'
+import { friendlyError, useToast } from '../toastContext'
 import closeA from '../assets/icons/close-a.svg'
 import closeB from '../assets/icons/close-b.svg'
 
@@ -14,28 +15,13 @@ interface Props {
   onLeaveBoard: () => void
 }
 
-interface MemberRow {
-  user_id: string
-  email: string
-  role: 'owner' | 'member'
-}
-
 export default function ShareModal({ boardId, isOwner, currentUserId, onClose, onDeleteBoard, onLeaveBoard }: Props) {
-  const [members, setMembers] = useState<Member[]>([])
+  const { members, error: loadError, reload: load } = useMembers(boardId)
+  const toast = useToast()
   const [email, setEmail] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [actionError, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-
-  const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc('list_board_members', { p_board_id: boardId })
-    if (error) setError(error.message)
-    else setMembers((data as MemberRow[]).map((m) => ({ userId: m.user_id, email: m.email, role: m.role })))
-  }, [boardId])
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load()
-  }, [load])
+  const error = actionError ?? (loadError && friendlyError(loadError))
 
   const invite = async (e: FormEvent) => {
     e.preventDefault()
@@ -43,19 +29,24 @@ export default function ShareModal({ boardId, isOwner, currentUserId, onClose, o
     setBusy(true)
     setError(null)
     const { error } = await supabase.rpc('add_board_member', { p_board_id: boardId, p_email: email.trim() })
-    if (error) setError(error.message)
+    if (error) setError(friendlyError(error.message))
     else {
+      toast.show({ message: `Invited ${email.trim()}`, tone: 'success' })
       setEmail('')
       await load()
     }
     setBusy(false)
   }
 
-  const remove = async (userId: string) => {
+  const remove = async (userId: string, memberEmail: string) => {
+    if (!window.confirm(`Remove ${memberEmail} from this board? They will lose access right away.`)) return
     setError(null)
     const { error } = await supabase.from('board_members').delete().eq('board_id', boardId).eq('user_id', userId)
-    if (error) setError(error.message)
-    else await load()
+    if (error) setError(friendlyError(error.message))
+    else {
+      toast.show({ message: `Removed ${memberEmail}`, tone: 'success' })
+      await load()
+    }
   }
 
   return (
@@ -109,7 +100,7 @@ export default function ShareModal({ boardId, isOwner, currentUserId, onClose, o
               </span>
               <span className="member-role">{m.role === 'owner' ? 'Owner' : 'Member'}</span>
               {isOwner && m.role !== 'owner' && (
-                <button type="button" className="link-button danger-link" onClick={() => void remove(m.userId)}>
+                <button type="button" className="link-button danger-link" onClick={() => void remove(m.userId, m.email)}>
                   Remove
                 </button>
               )}
