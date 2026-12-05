@@ -1,28 +1,40 @@
 import { useState } from 'react'
-import type { CardInput, Priority } from '../types'
-import { PRIORITIES } from '../types'
+import type { CardInput, ColumnId, Member, Priority } from '../types'
+import { COLUMNS, PRIORITIES } from '../types'
 import closeA from '../assets/icons/close-a.svg'
 import closeB from '../assets/icons/close-b.svg'
 
 interface Props {
-  initial: CardInput | null
-  onSave: (input: CardInput) => void
+  /** The card being edited, or null when creating one. */
+  initial: (CardInput & { column: ColumnId }) | null
+  members: Member[]
+  onSave: (input: CardInput, column: ColumnId | null) => void
   onDelete?: () => void
   onClose: () => void
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
-
-export default function CardModal({ initial, onSave, onDelete, onClose }: Props) {
+export default function CardModal({ initial, members, onSave, onDelete, onClose }: Props) {
   const [title, setTitle] = useState(initial?.title ?? '')
   const [assignee, setAssignee] = useState(initial?.assignee ?? '')
   const [priority, setPriority] = useState<Priority>(initial?.priority ?? 'Medium')
-  const [dueDate, setDueDate] = useState(initial?.dueDate ?? today())
+  const [dueDate, setDueDate] = useState(initial?.dueDate ?? '')
+  const [column, setColumn] = useState<ColumnId | null>(initial?.column ?? null)
 
-  const valid = title.trim() !== '' && assignee.trim() !== '' && dueDate !== ''
+  const valid = title.trim() !== ''
+  const dirty =
+    title !== (initial?.title ?? '') ||
+    assignee !== (initial?.assignee ?? '') ||
+    priority !== (initial?.priority ?? 'Medium') ||
+    dueDate !== (initial?.dueDate ?? '') ||
+    column !== (initial?.column ?? null)
+
+  // Keep older free-text assignees selectable even if they aren't a board member.
+  const assigneeOptions = members.map((m) => m.email)
+  if (assignee && !assigneeOptions.includes(assignee)) assigneeOptions.unshift(assignee)
 
   return (
-    <div className="overlay" onMouseDown={onClose}>
+    // Clicking the backdrop only closes the dialog when nothing would be lost.
+    <div className="overlay" onMouseDown={() => !dirty && onClose()}>
       <form
         className="modal"
         role="dialog"
@@ -32,7 +44,7 @@ export default function CardModal({ initial, onSave, onDelete, onClose }: Props)
         onKeyDown={(e) => e.key === 'Escape' && onClose()}
         onSubmit={(e) => {
           e.preventDefault()
-          if (valid) onSave({ title: title.trim(), assignee: assignee.trim(), priority, dueDate })
+          if (valid) onSave({ title: title.trim(), assignee, priority, dueDate }, column)
         }}
       >
         <div className="modal-header">
@@ -55,15 +67,32 @@ export default function CardModal({ initial, onSave, onDelete, onClose }: Props)
             />
           </label>
 
-          <label className="field field-small">
-            <span>Assignee</span>
-            <input
-              placeholder="Who is working on this?"
-              value={assignee}
-              onChange={(e) => setAssignee(e.target.value)}
-              required
-            />
-          </label>
+          <div className="field-row">
+            <label className="field field-small">
+              <span>Assignee</span>
+              <select value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+                <option value="">Unassigned</option>
+                {assigneeOptions.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {initial && column && (
+              <label className="field field-small">
+                <span>Column</span>
+                <select value={column} onChange={(e) => setColumn(e.target.value as ColumnId)}>
+                  {COLUMNS.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
 
           <div className="field-row">
             <label className="field field-small">
@@ -76,8 +105,10 @@ export default function CardModal({ initial, onSave, onDelete, onClose }: Props)
             </label>
 
             <label className="field field-small">
-              <span>Due date</span>
-              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} required />
+              <span>
+                Due date <span className="optional">(optional)</span>
+              </span>
+              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </label>
           </div>
 

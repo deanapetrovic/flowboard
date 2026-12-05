@@ -1,4 +1,5 @@
 import type { Card as CardType } from '../types'
+import { describeDue, displayName } from '../dates'
 
 interface Props {
   card: CardType
@@ -8,6 +9,10 @@ interface Props {
 }
 
 export default function Card({ card, onEdit, onDragStart, onDragEnd }: Props) {
+  const due = describeDue(card.dueDate)
+  // Finished cards are never "late".
+  const dueState = card.column === 'done' ? 'later' : due?.state
+
   return (
     <div
       className={`card card-${card.column}`}
@@ -32,8 +37,12 @@ export default function Card({ card, onEdit, onDragStart, onDragEnd }: Props) {
       <div className="card-title">{card.title}</div>
       <div className="card-meta">
         <span className={`badge badge-${card.priority.toLowerCase()}`}>{card.priority}</span>
-        <span>{card.assignee}</span>
-        <span>Due {card.dueDate}</span>
+        {card.assignee && <span title={card.assignee}>{displayName(card.assignee)}</span>}
+        {due && (
+          <span className={`due due-${dueState}`} title={card.dueDate}>
+            {dueState === 'overdue' ? `Overdue · ${due.label}` : `Due ${due.label}`}
+          </span>
+        )}
       </div>
     </div>
   )

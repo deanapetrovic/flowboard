@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import LoginPage from './pages/LoginPage'
 import BoardsPage from './pages/BoardsPage'
 import BoardPage from './pages/BoardPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import './App.css'
 
 function RequireAuth() {
@@ -27,6 +28,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route path="/boards" element={<BoardsPage />} />

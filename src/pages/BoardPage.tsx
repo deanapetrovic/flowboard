@@ -5,6 +5,7 @@ import { useAuth } from '../authContext'
 import Board from '../components/Board'
 import ShareModal from '../components/ShareModal'
 import { COLUMNS } from '../types'
+import { friendlyError, useToast } from '../toastContext'
 
 interface BoardInfo {
   id: string
@@ -16,6 +17,7 @@ export default function BoardPage() {
   const { boardId = '' } = useParams()
   const { user } = useAuth()
   const navigate = useNavigate()
+  const toast = useToast()
   const [board, setBoard] = useState<BoardInfo | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading')
   const [sharing, setSharing] = useState(false)
@@ -60,15 +62,22 @@ export default function BoardPage() {
   const deleteBoard = async () => {
     if (!window.confirm(`Delete “${board.name}” and all its cards? This can’t be undone.`)) return
     const { error } = await supabase.from('boards').delete().eq('id', board.id)
-    if (error) window.alert(error.message)
-    else navigate('/boards', { replace: true })
+    if (error) toast.show({ message: friendlyError(error.message), tone: 'error' })
+    else {
+      toast.show({ message: `Deleted “${board.name}”`, tone: 'success' })
+      navigate('/boards', { replace: true })
+    }
   }
 
   const leaveBoard = async () => {
     if (!user) return
+    if (!window.confirm(`Leave “${board.name}”? You’ll need to be invited again to get back in.`)) return
     const { error } = await supabase.from('board_members').delete().eq('board_id', board.id).eq('user_id', user.id)
-    if (error) window.alert(error.message)
-    else navigate('/boards', { replace: true })
+    if (error) toast.show({ message: friendlyError(error.message), tone: 'error' })
+    else {
+      toast.show({ message: `You left “${board.name}”`, tone: 'success' })
+      navigate('/boards', { replace: true })
+    }
   }
 
   return (
